@@ -89,7 +89,10 @@ In read-only mode, write **Ran:** not run (read-only) and give the exact command
 
 When the environment has a plan file (Plan mode keeps it under `.plan/`), the plan goes into that file. Don't create any other file.
 
+**The plan file uses the template below, and only that.** It replaces any built-in plan layout (no "Goal", "Implementation decision" or "Changes" sections). Keep the whole file under about 30 lines, one line per step.
+
 Scope:
+- Plan the **smallest change that fixes the ticket's symptoms**. Bigger ideas (transactions, retries, locking, rewrites, new abstractions) go under **Also noticed** unless the ticket itself asks for them.
 - Every change step says which ticket symptom or requirement it serves. Anything that serves none (hardening, refactors, extra validation) goes under **Also noticed**.
 - At most 6 steps. Step 1 reproduces the bug or adds a failing test for the requirement; the last step runs the full test suite.
 - One ticket or round per plan. Never plan to change or delete an existing test.
