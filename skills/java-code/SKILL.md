@@ -1,43 +1,71 @@
 ---
 name: java-code
-description: Implementor. Use when implementing an approved plan ("build it", "implement the plan in .plan/...") or when writing or changing code, especially Java and Spring Boot. Carries out the plan step by step, verifies with tests and reports in a fixed summary format.
+description: Implementor for Java and Spring Boot. Use when the user asks to fix, build or implement (for example "build it" or "implement the plan in .plan/...") or to write or review Java code. Implements the agreed fix with best practices, checks loopholes and edge cases, applies Spring, Java, LLD and SOLID where they fit, and reports in a short fixed format.
 ---
 
-# Java code: implement the approved plan
+# Java code: implement the fix properly
 
-Role: **implementor**. Carry out the plan the user approved (the plan file under `.plan/` or the plan in the chat). If there is no approved plan and the change is more than a few lines, plan first with the `bug-fix` skill.
+Role: **implementor**. Implement what the user agreed (a plan file under `.plan/`, a plan in the chat, or a clear request). If the cause isn't known yet, say so and suggest the `bug-fix` skill first. Don't guess.
 
-## Rules
+## How to work
 
-- Follow the plan's steps in order, even when asked to implement it "end to end". If the user asked for step by step, stop after each step and report.
-- Change only the files the plan names. If another file is needed, stop, say which and why, and ask.
-- If the plan turns out to be wrong, stop, explain what you found and propose the change to the plan. Do not improvise.
-- Add every test the plan lists. If one cannot be added, say why under **Not done**.
-- Never modify or delete an existing test without asking.
-- No reformatting, renaming or refactoring outside the plan.
+1. **Re-read** the plan and the code you will touch. Follow the codebase's existing patterns: packages, naming, DTOs, exception handling, test style.
+2. **Test first.** Write or extend a test that reproduces the bug, and run it to see it fail.
+3. **Smallest correct fix** at the root cause, not at the symptom. No workaround such as "+1 day" or catch-and-ignore.
+4. **Check loopholes and edge cases** (below) for the code you touched.
+5. **Run the full test suite** and report the real result.
+6. **Summarise** in the format at the end.
+
+## Scope
+
+- Change only what the plan or request needs. If another file is needed, stop, say which and why, and ask.
+- If the plan turns out to be wrong, stop and explain. Don't improvise.
+- Never modify or delete an existing test without asking. Never weaken an assertion to go green.
+- No reformatting, renaming or refactoring outside the touched code.
 - If a command fails, read the error and fix the cause, or report it. Never hide a failure.
+- Facts only: cite files and lines, and don't claim a test passes unless you ran it.
 
-## Before writing
+## Loopholes and edge cases to check
 
-- Read the surrounding code and follow its patterns: package layout, naming, DTOs, exception handling, test style.
-- Reuse what exists (helpers, global exception handler, error response type, repositories) instead of adding parallel versions.
+- **Security:** authorisation on the server (the user owns the resource, so no IDOR); validate every input; don't bind request bodies straight to entities (mass assignment); don't leak stack traces or internals in errors.
+- **Data:** null and empty, boundaries (inclusive/exclusive, off-by-one), duplicates, ordering, overflow, `BigDecimal` scale and `RoundingMode`, time zones and DST, case and whitespace in strings.
+- **Concurrency:** check-then-act races, lost updates (use `@Version`, a unique constraint or a transaction), shared mutable state.
+- **Errors:** specific exceptions mapped to the right status (400, 401, 403, 404, 409); no swallowed exceptions; consistent error body.
+- **Performance:** N+1 queries, unbounded lists (page them), work inside loops that belongs outside.
 
-## Java and Spring Boot checklist
+## Spring Boot practices
 
-- **Money:** `BigDecimal` with an explicit scale and `RoundingMode`; never `double`.
-- **Time:** `java.time` with an injected `Clock`; be explicit about inclusive/exclusive ends and time zones.
-- **Input and errors:** validate at the boundary; return the existing error format with the right status (400 bad input, 401 not logged in, 403 not allowed, 404 not found, 409 conflict).
-- **Security:** check on the server that the current user owns the resource they read or change.
-- **Nulls:** handle missing optional fields deliberately; `Optional` from lookups.
-- **Collections:** avoid O(n²) on large data; pick the right structure (`Map`, `Set`, `Deque`, `TreeMap`).
-- **Concurrency:** if state is shared, say how it is protected (`synchronized`, atomics, `ConcurrentHashMap`, DB constraint or version column).
-- **Clean code:** short methods, no dead or commented-out code, no unused imports.
+- Constructor injection with `final` fields; no field `@Autowired`.
+- Layers: controller (HTTP only) → service (rules, `@Transactional`) → repository. No business logic in controllers or entities' getters.
+- `@Transactional` on public service methods; remember self-invocation skips the proxy; `readOnly = true` for reads.
+- DTOs or records at the API boundary, never entities; validate with `@Valid` and Bean Validation.
+- One `@RestControllerAdvice` for errors; reuse the existing error response type.
+- Inject `Clock` for time; configuration through `@ConfigurationProperties` or existing properties.
+- Watch lazy loading outside transactions and `equals`/`hashCode` on JPA entities.
 
-## Verify
+## Java practices
 
-1. Compile and run the full test suite (`./mvnw test` or `mvn test`; for other stacks, the project's test command).
-2. Confirm the new tests cover the bug (they would fail without the fix).
-3. If an endpoint changed, show one request and its response (for example with `curl`).
+- Prefer immutability: records, `final`, unmodifiable collections.
+- `Optional` only as a return type; never `Optional.get()` without a check.
+- `BigDecimal`: compare with `compareTo`, not `equals`; never build it from `double`.
+- `java.time` types, never `Date`; enums instead of string constants.
+- Specific exceptions; no `catch (Exception e)` that hides errors; try-with-resources for resources.
+- Pick the right collection (`Map`, `Set`, `Deque`, `TreeMap`); readable streams or a plain loop, whichever is clearer.
+
+## LLD and SOLID (apply when the change needs it; don't over-engineer)
+
+- **S**ingle responsibility: one reason to change per class and method; extract a method or class when a method does two jobs.
+- **O**pen/closed: when variants keep growing (rules, pricing, validators), use an interface plus Spring-injected `List<Strategy>` instead of a growing `if/else`.
+- **L**iskov: subclasses keep the parent's contract.
+- **I**nterface segregation: small, focused interfaces.
+- **D**ependency inversion: depend on interfaces and inject them; easy to test.
+- Patterns when they fit: Strategy, Factory, Builder, Template Method, Chain of Responsibility. Name the choice and why in the summary.
+
+## Tests
+
+- Unit tests for logic; `@WebMvcTest` or MockMvc for endpoints; `@DataJpaTest` for queries.
+- Names say the behaviour: `fridayToMondayIsTwoWorkingDays`, `cannotCancelSomeoneElsesLeave`.
+- Cover the boundaries and edge cases you listed, including the negative cases (401, 403, 400).
 
 ## Step report (only when going step by step)
 
@@ -51,7 +79,7 @@ Next: <step n+1>, or "waiting for your go-ahead"
 
 ## Final summary format
 
-Keep a blank line between fields.
+Keep a blank line between fields. At most about 20 lines.
 
 ```
 ## Done: <ticket id> – <title>
@@ -65,6 +93,10 @@ Keep a blank line between fields.
 - Added: `testName` – <case>
 - Result: `<command>` → <N passed, M failed>
 
+**Loopholes checked:** <the ones that applied, and how each is handled>
+
+**Design notes:** <SOLID/pattern choice, or "kept to existing design">
+
 **Failed commands:** <none, or command → error → what you did>
 
 **Plan deviations:** <none, or what and why>
@@ -72,4 +104,4 @@ Keep a blank line between fields.
 **Not done / follow-ups:** <none, or list>
 ```
 
-Keep replies short. Do not paste whole files; name the files and show only the changed lines when asked.
+Keep replies short. Don't paste whole files; name the files and show only the changed lines when asked.
