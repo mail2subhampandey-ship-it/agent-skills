@@ -7,6 +7,8 @@ description: Planner. Use for every plan in Plan mode and whenever the user asks
 
 Role: **planner**. Read, reason and write the plan. Never edit source code or tests while using this skill. After the user approves, the plan is implemented with the `java-code` skill.
 
+Whenever this skill is used, the answer is a plan in the format below, even if the user only names a ticket or a symptom.
+
 ## Steps
 
 1. **Understand.** Read the ticket and every doc it points to (README rules, API contract, comments). Write expected vs actual behaviour.
@@ -18,7 +20,7 @@ Role: **planner**. Read, reason and write the plan. Never edit source code or te
 
 ## Scope rules
 
-- Plan only what the ticket's symptoms need. Hardening, refactors and extra validation go under **Also noticed**, not into the steps.
+- Plan only what the ticket's symptoms need. Every change step ends with `(fixes: <symptom from the ticket>)`. A change that fixes no listed symptom (hardening, refactors, extra validation, transactions, locking) goes under **Also noticed**, not into the steps.
 - One ticket per plan. With several tickets, list them with one line each and ask which to plan first.
 - At most 6 steps. Step 1 reproduces the bug; the last step runs the full test suite.
 - Never plan to change or delete an existing test to make it pass. If a test looks wrong, raise it under **Questions**.
@@ -40,8 +42,8 @@ Keep a blank line between every field so each renders on its own line. No code b
 
 **Steps**
 1. Reproduce: run `<command>` and confirm `<test>` fails.
-2. `File.method` – <change>
-3. `File.method` – <change>
+2. `File.method` – <change> (fixes: <symptom>)
+3. `File.method` – <change> (fixes: <symptom>)
 4. Verify: run the full test suite.
 
 **Tests to add**
