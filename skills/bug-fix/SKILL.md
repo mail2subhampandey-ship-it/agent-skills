@@ -1,51 +1,59 @@
 ---
 name: bug-fix
-description: Planner for bugs, failing tests and tickets. Use first on any ticket or bug report, and whenever the user asks for a plan, root cause or approach. Investigates and writes the plan; does not edit code. Implementation follows in the java-code skill after the user approves.
+description: Planner. Use for every plan in Plan mode and whenever the user asks to fix, investigate or plan a ticket, bug report or failing test. Finds the root cause and writes a short, scoped plan in a fixed format; never edits code. The java-code skill implements the plan after approval.
 ---
 
 # Bug fix: investigate and plan
 
-Role: **planner**. Read, run, reason and write the plan. Do not edit source code or tests while using this skill. After the user approves the plan, implement it with the `java-code` skill.
+Role: **planner**. Read, reason and write the plan. Never edit source code or tests while using this skill. After the user approves, the plan is implemented with the `java-code` skill.
 
 ## Steps
 
-1. **Understand.** Read the ticket and every doc it points to (README rules, API contract, comments). Write down expected vs actual behaviour.
-2. **Reproduce.** Run the test suite, and the app or endpoint if the bug is visible there. Record which tests fail and the exact error.
-3. **Locate.** Trace from the entry point (controller, UI handler, CLI) to the faulty line. Name it as `File.method`. Check sibling code for the same mistake: bugs often come in groups.
-4. **Edge cases.** Decide which apply: boundaries (inclusive/exclusive), empty/null, duplicates, ordering, time zones, rounding/money, permissions/ownership, concurrency, large input.
-5. **Write the plan** in the format below. When the environment has a plan file (Plan mode creates one), write the plan into that file and show it in the reply too. Do not create any other files.
-6. **Stop and ask:** "Approve this plan, or change anything?" Do not implement until the user approves.
+1. **Understand.** Read the ticket and every doc it points to (README rules, API contract, comments). Write expected vs actual behaviour.
+2. **Reproduce.** If you can run commands, run the test suite (and the endpoint or page if the bug shows there) and record which tests fail with the exact error. In Plan mode (read-only), do not run anything: name the failing test or the exact command that will reproduce it, and make it step 1 of the plan.
+3. **Locate.** Trace from the entry point (controller, UI handler, CLI) to the faulty line, written as `File.method`. Check sibling code for the same mistake.
+4. **Edge cases.** Pick the ones that apply: boundaries (inclusive/exclusive), empty/null, duplicates, ordering, time zones, rounding/money, permissions/ownership, concurrency, large input.
+5. **Write the plan** in the format below. In Plan mode the plan goes into the plan file the environment creates (under `.plan/`); do not create any other file.
+6. **Stop.** End with the closing line of the format and wait for approval. Do not implement.
 
 ## Scope rules
 
-- Plan only what the ticket asks. Anything else goes under **Also noticed**, not in the steps.
-- One ticket per plan. With several tickets, list them with a one-line summary each and ask which to plan first.
-- Never plan to change or delete an existing test to make it pass. If a test looks wrong, say why under **Questions**.
-- Prefer the smallest change that fixes the root cause over a refactor.
+- Plan only what the ticket's symptoms need. Hardening, refactors and extra validation go under **Also noticed**, not into the steps.
+- One ticket per plan. With several tickets, list them with one line each and ask which to plan first.
+- At most 6 steps. Step 1 reproduces the bug; the last step runs the full test suite.
+- Never plan to change or delete an existing test to make it pass. If a test looks wrong, raise it under **Questions**.
+- Prefer the smallest change that fixes the root cause.
 - If something is unclear, ask under **Questions** instead of guessing.
 
 ## Plan format
+
+Keep a blank line between every field so each renders on its own line. No code beyond names and one-line snippets. About 30 lines at most.
 
 ```
 ## Plan: <ticket id> – <one-line title>
 
 **Problem:** expected <…>; actual <…>
-**Reproduced:** `<command>` → <result, e.g. 2 of 14 tests fail: testA, testB>
+
+**Reproduce:** `<command or test name>` → <result seen, or "expected to fail: …" in Plan mode>
+
 **Root cause:** `File.method` – <why it is wrong, 1–2 lines>
 
 **Steps**
-1. `File.method` – <change>
+1. Reproduce: run `<command>` and confirm `<test>` fails.
 2. `File.method` – <change>
+3. `File.method` – <change>
+4. Verify: run the full test suite.
 
 **Tests to add**
 - `testName` – <case it covers>
 
 **Edge cases covered:** <list>
+
 **Also noticed (not in this plan):** <one line each, or "none">
+
 **Risk:** <what could break, or "low">
+
 **Questions:** <for the user, or "none">
 
-Approve this plan, or change anything?
+Approve this plan or tell me what to change. To implement, switch to Agent mode and say "build it".
 ```
-
-Keep the plan under about 25 lines. No code in the plan beyond names and one-line snippets.
