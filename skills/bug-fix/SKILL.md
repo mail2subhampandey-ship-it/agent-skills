@@ -59,12 +59,13 @@ Skip the **Design** line when the user asks about one method; include it when th
 
 Run only what reproduces the ticket (the failing test, the whole suite, or one request). Don't change anything to make it fail.
 
+- **A passing suite is not a reproduction** when no test covers the symptom. Then follow every "Steps to reproduce" line of the ticket against the running app, and report one line per step.
 - Reproduce **through the path the user takes**: the UI's own client call (read the frontend API function for its method, URL and body), not a hand-built request that may already be correct.
 - If it doesn't fail, try the ticket's other inputs before saying "no": a missing or deleted item, another environment, more than one item, a wrong role. Report each attempt in one line.
 - Never call a bug intermittent or unreproducible until the UI path and these inputs have been tried.
 
 ```
-**Ran:** `<command>`
+**Ran:** `<command>` / ticket step → what was sent (method, URL)
 
 **Result:** <N passed, M failed> – failing: `testName` → `<key assertion or error line>`
 
