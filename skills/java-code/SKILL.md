@@ -118,7 +118,7 @@ Keep a blank line between fields. At most about 20 lines.
 
 **Failed commands:** <none, or command → error → what you did>
 
-**Plan deviations:** <none, or what and why>
+**Plan deviations:** <check against the plan line by line: every planned step or test not done, and every file changed that the plan didn't name, is a deviation – list each with why; "none" only if all match>
 
 **Not done / follow-ups:** <none, or list>
 ```
