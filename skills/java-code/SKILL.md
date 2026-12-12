@@ -9,7 +9,7 @@ Role: **implementor**. Implement what the user agreed (a plan file under `.plan/
 
 ## How to work
 
-1. **Re-read** the plan and the code you will touch. Follow the codebase's existing patterns: packages, naming, DTOs, exception handling, test style.
+1. **Re-read** the plan and the code you will touch. If a plan step goes beyond the ticket (transactions, rewrites, new abstractions the ticket never asked for), ask before doing it. Follow the codebase's existing patterns: packages, naming, DTOs, exception handling, test style.
 2. **Test first.** Write or extend a test that reproduces the bug, and run it to see it fail.
 3. **Smallest correct fix** at the root cause, not at the symptom. No workaround such as "+1 day" or catch-and-ignore.
 4. **Check loopholes and edge cases** (below) for the code you touched.
