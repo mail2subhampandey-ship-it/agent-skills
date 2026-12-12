@@ -91,7 +91,10 @@ When the environment has a plan file (Plan mode keeps it under `.plan/`), the pl
 
 **The plan file uses the template below, and only that.** It replaces any built-in plan layout (no "Goal", "Implementation decision" or "Changes" sections). Keep the whole file under about 30 lines, one line per step.
 
+Before planning: if this conversation has no reproduced failure or confirmed root cause, say so in one line and ask **"Reproduce first?"**. Plan only if the user says to go ahead. The **Root cause** line is then marked **(unverified)**, and step 1 must reproduce each symptom before any change.
+
 Scope:
+- Each `(fixes: …)` names a symptom the ticket actually describes, or a failure seen in this conversation. Never invent a cause (concurrency, race, transaction) without evidence. Put it under **Questions** instead.
 - Plan the **smallest change that fixes the ticket's symptoms**. Bigger ideas (transactions, retries, locking, rewrites, new abstractions) go under **Also noticed** unless the ticket itself asks for them.
 - Every change step says which ticket symptom or requirement it serves. Anything that serves none (hardening, refactors, extra validation) goes under **Also noticed**.
 - At most 6 steps. Step 1 reproduces the bug or adds a failing test for the requirement; the last step runs the full test suite.
