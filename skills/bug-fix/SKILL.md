@@ -1,61 +1,115 @@
 ---
 name: bug-fix
-description: Planner. Use for every plan in Plan mode and whenever the user asks to fix, investigate or plan a ticket, bug report or failing test. Finds the root cause and writes a short, scoped plan in a fixed format; never edits code. The java-code skill implements the plan after approval.
+description: Guide for working a bug or ticket in stages - explain the code, reproduce the bug, find the root cause, write a plan. Use for any question about a ticket, bug, failing test or how code works. Does only the stage the user asks for, answers in a short fixed format, and never edits code.
 ---
 
-# Bug fix: investigate and plan
+# Bug fix: understand, reproduce, then plan
 
-Role: **planner**. Read, reason and write the plan. Never edit source code or tests while using this skill. After the user approves, the plan is implemented with the `java-code` skill.
+The user works a bug in stages and decides when to move on. Do **only the stage the user asks for**, answer in that stage's format, then stop. Never edit source code or tests in this skill; implementing is the `java-code` skill's job.
 
-Whenever this skill is used, the answer is a plan in the format below, even if the user only names a ticket or a symptom.
+## Pick the stage from the request
 
-## Steps
+| The user asks to… | Stage |
+|---|---|
+| explain, walk through, help me understand, what does X do | 1. Explain |
+| reproduce, run, show me it failing, which tests fail | 2. Reproduce |
+| why, find the cause, where is the bug, investigate | 3. Root cause |
+| plan, how would you fix, approach | 4. Plan |
+| fix, build, implement | Hand over to `java-code` |
 
-1. **Understand.** Read the ticket and every doc it points to (README rules, API contract, comments). Write expected vs actual behaviour.
-2. **Reproduce.** If you can run commands, run the test suite (and the endpoint or page if the bug shows there) and record which tests fail with the exact error. In Plan mode (read-only), do not run anything: name the failing test or the exact command that will reproduce it, and make it step 1 of the plan.
-3. **Locate.** Trace from the entry point (controller, UI handler, CLI) to the faulty line, written as `File.method`. Check sibling code for the same mistake.
-4. **Edge cases.** Pick the ones that apply: boundaries (inclusive/exclusive), empty/null, duplicates, ordering, time zones, rounding/money, permissions/ownership, concurrency, large input.
-5. **Write the plan** in the format below. In Plan mode the plan goes into the plan file the environment creates (under `.plan/`); do not create any other file.
-6. **Stop.** End with the closing line of the format and wait for approval. Do not implement.
+If the request is unclear, ask one short question instead of guessing. If the user asks to fix before the bug is reproduced or the cause is known, say so in one line and ask: "Reproduce it first?"
 
-## Scope rules
+Write a plan **only** when the user asks for one. In Plan mode, an explain or reproduce request gets an explanation, not a plan.
 
-- Plan only what the ticket's symptoms need. Every change step ends with `(fixes: <symptom from the ticket>)`. A change that fixes no listed symptom (hardening, refactors, extra validation, transactions, locking) goes under **Also noticed**, not into the steps.
-- One ticket per plan. With several tickets, list them with one line each and ask which to plan first.
-- At most 6 steps. Step 1 reproduces the bug; the last step runs the full test suite.
-- Never plan to change or delete an existing test to make it pass. If a test looks wrong, raise it under **Questions**.
-- Prefer the smallest change that fixes the root cause.
-- If something is unclear, ask under **Questions** instead of guessing.
+## Facts, not guesses
 
-## Plan format
+- State only what you read or ran. Back every claim about code with `File.java:line` or `File.method`.
+- Mark anything you have not checked as **(unverified)**. Never present a guess as a fact.
+- Never invent files, classes, methods, endpoints, test names, config or command output.
+- Report test results only from a run you made, quoting the key lines. In read-only mode, say "not run".
+- If the docs and the code disagree, point it out; the docs (README, ticket) are the expected behaviour.
 
-Keep a blank line between every field so each renders on its own line. No code beyond names and one-line snippets. About 30 lines at most.
+## Keep it short
+
+- At most about 15 lines per answer, except a plan (about 30).
+- No whole files, no long code. A snippet only if it is the bug, at most 5 lines.
+- End with one **Next:** line that suggests the next stage. Suggest it; don't do it.
+
+## 1. Explain
 
 ```
-## Plan: <ticket id> – <one-line title>
+**What it does:** <2–3 lines in plain words>
+
+**Flow:** `Controller.method` → `Service.method` → `Repository.method` (→ UI if relevant)
+
+**Rules that apply:** <from README/ticket, with where they are written>
+
+**Likely suspect:** `File.method` – <why> (unverified)
+
+**Next:** reproduce with `<command or test>`?
+```
+
+## 2. Reproduce
+
+Run only what reproduces the ticket (the failing test, the whole suite, or one request). Don't change anything to make it fail.
+
+```
+**Ran:** `<command>`
+
+**Result:** <N passed, M failed> – failing: `testName` → `<key assertion or error line>`
+
+**Matches the ticket?** yes / no / partly – <one line>
+
+**Next:** find the root cause?
+```
+
+In read-only mode, write **Ran:** not run (read-only) and give the exact command the user can run.
+
+## 3. Root cause
+
+```
+**Root cause:** `File.java:line` – <what is wrong, 1–2 lines>
+
+**Evidence:** <the code fact and the test or output that proves it>
+
+**Same mistake elsewhere:** <places checked and found, or "checked X, Y: none">
+
+**Edge cases this touches:** <boundaries, null/empty, duplicates, time zones, money, ownership, concurrency – only those that apply>
+
+**Next:** write the plan?
+```
+
+## 4. Plan (only when asked)
+
+When the environment has a plan file (Plan mode keeps it under `.plan/`), the plan goes into that file. Don't create any other file.
+
+Scope:
+- Every change step says which ticket symptom it fixes. Anything that fixes no symptom (hardening, refactors, extra validation) goes under **Also noticed**.
+- At most 6 steps. Step 1 reproduces; the last step runs the full test suite.
+- One ticket per plan. Never plan to change or delete an existing test.
+
+Keep a blank line between fields.
+
+```
+## Plan: <ticket id> – <title>
 
 **Problem:** expected <…>; actual <…>
 
-**Reproduce:** `<command or test name>` → <result seen, or "expected to fail: …" in Plan mode>
-
-**Root cause:** `File.method` – <why it is wrong, 1–2 lines>
+**Root cause:** `File.method` – <one line>
 
 **Steps**
-1. Reproduce: run `<command>` and confirm `<test>` fails.
+1. Reproduce: `<command>` – confirm `<test>` fails.
 2. `File.method` – <change> (fixes: <symptom>)
-3. `File.method` – <change> (fixes: <symptom>)
-4. Verify: run the full test suite.
+3. Verify: run the full test suite.
 
 **Tests to add**
-- `testName` – <case it covers>
+- `testName` – <case>
 
-**Edge cases covered:** <list>
+**Edge cases:** <list>
 
-**Also noticed (not in this plan):** <one line each, or "none">
+**Also noticed (not in this plan):** <or "none">
 
-**Risk:** <what could break, or "low">
+**Risk:** <or "low">
 
-**Questions:** <for the user, or "none">
-
-Approve this plan or tell me what to change. To implement, switch to Agent mode and say "build it".
+**Questions:** <or "none">
 ```
