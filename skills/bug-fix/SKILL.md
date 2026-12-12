@@ -1,18 +1,51 @@
 ---
 name: bug-fix
-description: Use when fixing a bug, a failing test or a ticket that reports wrong behaviour. Find the root cause, make the smallest fix, prove it with a test.
+description: Planner for bugs, failing tests and tickets. Use first on any ticket or bug report, and whenever the user asks for a plan, root cause or approach. Investigates and writes the plan; does not edit code. Implementation follows in the java-code skill after the user approves.
 ---
 
-# Bug fix
+# Bug fix: investigate and plan
 
-Work in this order and pause where it says to.
+Role: **planner**. Read, run, reason and write the plan. Do not edit source code or tests while using this skill. After the user approves the plan, implement it with the `java-code` skill.
 
-1. **Reproduce.** Read the ticket and the docs it points to (README rules, API contract). Run the existing tests and note which fail. Restate the bug in one or two sentences.
-2. **Locate.** Trace the request from entry point to the faulty line (controller → service → repository, or UI → API). Name the file and method. Check nearby code for the same mistake: bugs often come in groups.
-3. **Plan, then pause.** Before editing, give a short plan: the cause, the files and methods to change, the tests to add. Wait for the user's go-ahead unless the change is a one-line fix they already asked for.
-4. **Fix narrowly.** Change only what the plan names. If you notice another issue, report it in one line and ask before fixing it. Do not reformat or refactor unrelated code.
-5. **Tests.** Add a test that fails before the fix and passes after. Cover the edges: boundaries (inclusive/exclusive), empty and null, duplicates, time zones, rounding. Never weaken or delete an existing test to make it pass; if a test seems wrong, say why and ask.
-6. **Verify.** Run the full test suite. Report what passed and what failed, with the output.
-7. **Summarise.** List the changed files, the root cause and why the fix is correct, in a few lines.
+## Steps
 
-Keep replies short.
+1. **Understand.** Read the ticket and every doc it points to (README rules, API contract, comments). Write down expected vs actual behaviour.
+2. **Reproduce.** Run the test suite, and the app or endpoint if the bug is visible there. Record which tests fail and the exact error.
+3. **Locate.** Trace from the entry point (controller, UI handler, CLI) to the faulty line. Name it as `File.method`. Check sibling code for the same mistake: bugs often come in groups.
+4. **Edge cases.** Decide which apply: boundaries (inclusive/exclusive), empty/null, duplicates, ordering, time zones, rounding/money, permissions/ownership, concurrency, large input.
+5. **Write the plan** in the format below. When the environment has a plan file (Plan mode creates one), write the plan into that file and show it in the reply too. Do not create any other files.
+6. **Stop and ask:** "Approve this plan, or change anything?" Do not implement until the user approves.
+
+## Scope rules
+
+- Plan only what the ticket asks. Anything else goes under **Also noticed**, not in the steps.
+- One ticket per plan. With several tickets, list them with a one-line summary each and ask which to plan first.
+- Never plan to change or delete an existing test to make it pass. If a test looks wrong, say why under **Questions**.
+- Prefer the smallest change that fixes the root cause over a refactor.
+- If something is unclear, ask under **Questions** instead of guessing.
+
+## Plan format
+
+```
+## Plan: <ticket id> – <one-line title>
+
+**Problem:** expected <…>; actual <…>
+**Reproduced:** `<command>` → <result, e.g. 2 of 14 tests fail: testA, testB>
+**Root cause:** `File.method` – <why it is wrong, 1–2 lines>
+
+**Steps**
+1. `File.method` – <change>
+2. `File.method` – <change>
+
+**Tests to add**
+- `testName` – <case it covers>
+
+**Edge cases covered:** <list>
+**Also noticed (not in this plan):** <one line each, or "none">
+**Risk:** <what could break, or "low">
+**Questions:** <for the user, or "none">
+
+Approve this plan, or change anything?
+```
+
+Keep the plan under about 25 lines. No code in the plan beyond names and one-line snippets.
