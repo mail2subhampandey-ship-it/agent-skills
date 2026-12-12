@@ -1,20 +1,22 @@
 ---
 name: bug-fix
-description: Guide for working a bug or ticket in stages - explain the code, reproduce the bug, find the root cause, write a plan. Use for any question about a ticket, bug, failing test or how code works. Does only the stage the user asks for, answers in a short fixed format, and never edits code.
+description: Guide for working a bug, ticket, feature or problem round in stages - explain the code and design, reproduce, find the root cause, write a plan. Use for any question about a ticket, bug, failing test, new requirement or round, or how code works. Does only the stage the user asks for, answers in a short fixed format, and never edits code.
 ---
 
 # Bug fix: understand, reproduce, then plan
 
-The user works a bug in stages and decides when to move on. Do **only the stage the user asks for**, answer in that stage's format, then stop. Never edit source code or tests in this skill; implementing is the `java-code` skill's job.
+Works for bugs and for new requirements (a feature, or the next round of a multi-round problem such as a maze or game). For a requirement, read "symptom" as "requirement" and "root cause" as "where the change goes".
+
+The user works the problem in stages and decides when to move on. Do **only the stage the user asks for**, answer in that stage's format, then stop. Never edit source code or tests in this skill; implementing is the `java-code` skill's job.
 
 ## Pick the stage from the request
 
 | The user asks to… | Stage |
 |---|---|
-| explain, walk through, help me understand, what does X do | 1. Explain |
+| explain, walk through, help me understand, what does X do, design | 1. Explain |
 | reproduce, run, show me it failing, which tests fail | 2. Reproduce |
-| why, find the cause, where is the bug, investigate | 3. Root cause |
-| plan, how would you fix, approach | 4. Plan |
+| why, find the cause, where is the bug, investigate, where would this change go | 3. Root cause |
+| plan, how would you fix or build, approach, next round | 4. Plan |
 | fix, build, implement | Hand over to `java-code` |
 
 If the request is unclear, ask one short question instead of guessing. If the user asks to fix before the bug is reproduced or the cause is known, say so in one line and ask: "Reproduce it first?"
@@ -42,12 +44,16 @@ Write a plan **only** when the user asks for one. In Plan mode, an explain or re
 
 **Flow:** `Controller.method` → `Service.method` → `Repository.method` (→ UI if relevant)
 
+**Design:** <main classes and their one job each; key data structures; patterns used; weak spots such as tight coupling, a growing if/else, mutable shared state, O(n²) work>
+
 **Rules that apply:** <from README/ticket, with where they are written>
 
-**Likely suspect:** `File.method` – <why> (unverified)
+**Likely suspect:** `File.method` – <why> (unverified)  ← for a new requirement: **Change goes in:** `File.method` – <why>
 
 **Next:** reproduce with `<command or test>`?
 ```
+
+Skip the **Design** line when the user asks about one method; include it when they ask about the code, a feature or the design.
 
 ## 2. Reproduce
 
@@ -84,9 +90,10 @@ In read-only mode, write **Ran:** not run (read-only) and give the exact command
 When the environment has a plan file (Plan mode keeps it under `.plan/`), the plan goes into that file. Don't create any other file.
 
 Scope:
-- Every change step says which ticket symptom it fixes. Anything that fixes no symptom (hardening, refactors, extra validation) goes under **Also noticed**.
-- At most 6 steps. Step 1 reproduces; the last step runs the full test suite.
-- One ticket per plan. Never plan to change or delete an existing test.
+- Every change step says which ticket symptom or requirement it serves. Anything that serves none (hardening, refactors, extra validation) goes under **Also noticed**.
+- At most 6 steps. Step 1 reproduces the bug or adds a failing test for the requirement; the last step runs the full test suite.
+- One ticket or round per plan. Never plan to change or delete an existing test.
+- For a round that changes the model or algorithm (new cell types, keys and doors, much larger input), add an **Approach** line: the data structure, the state, and the time and space cost.
 
 Keep a blank line between fields.
 
@@ -95,11 +102,13 @@ Keep a blank line between fields.
 
 **Problem:** expected <…>; actual <…>
 
-**Root cause:** `File.method` – <one line>
+**Root cause:** `File.method` – <one line>  (for a requirement: **Change goes in:**)
+
+**Approach:** <only when the algorithm or model changes – e.g. BFS over (row, col, keys) states; visited set; O(R·C·2^K) time and space>
 
 **Steps**
 1. Reproduce: `<command>` – confirm `<test>` fails.
-2. `File.method` – <change> (fixes: <symptom>)
+2. `File.method` – <change> (fixes: <symptom or requirement>)
 3. Verify: run the full test suite.
 
 **Tests to add**
