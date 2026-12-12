@@ -1,6 +1,6 @@
 ---
 name: java-code
-description: Implementor for Java and Spring Boot. Use when the user asks to fix, build or implement (for example "build it" or "implement the plan in .plan/...") or to write or review Java code. Implements the agreed fix with best practices, checks loopholes and edge cases, applies Spring, Java, LLD and SOLID where they fit, and reports in a short fixed format.
+description: Implementor for Java and Spring Boot. Use when the user asks to fix, build or implement (for example "build it" or "implement the plan in .plan/...") or to write or review Java code. Implements the agreed fix or feature with best practices, checks loopholes and edge cases, picks sound algorithms and data structures, applies Spring, Java, LLD and SOLID where they fit, and reports in a short fixed format.
 ---
 
 # Java code: implement the fix properly
@@ -32,6 +32,23 @@ Role: **implementor**. Implement what the user agreed (a plan file under `.plan/
 - **Concurrency:** check-then-act races, lost updates (use `@Version`, a unique constraint or a transaction), shared mutable state.
 - **Errors:** specific exceptions mapped to the right status (400, 401, 403, 404, 409); no swallowed exceptions; consistent error body.
 - **Performance:** N+1 queries, unbounded lists (page them), work inside loops that belongs outside.
+
+## Algorithms and complexity
+
+Use this for logic-heavy code: grids and mazes, games, graphs, scheduling, parsing, simulations.
+
+- **Model the state first.** Write down what one state is before coding. Example: a maze with keys and doors is `(row, col, keysHeld)`, with keys as a bitmask, not just `(row, col)`.
+- **Pick the algorithm for the question asked:**
+  - Shortest path, unweighted: BFS. Weighted: Dijkstra. Cell costs 0 or 1: 0-1 BFS with a `Deque`.
+  - Reachability or any path: BFS or iterative DFS.
+  - All paths or count paths: DFS with backtracking, or DP when subproblems repeat.
+  - Intervals or overlaps: sort and sweep, or a `TreeMap`.
+  - Top-k or the next event: `PriorityQueue`.
+- **Visited sets** must include the whole state (for keys and doors, a `boolean[rows][cols][1 << k]` or a `Set` of state records).
+- **Large input** (such as a 200×200 grid or 10⁵ items): no recursion deep enough to overflow the stack (use an explicit `Deque`); no O(n²) where O(n log n) or O(n) works; arrays over boxed collections on hot paths.
+- **Correctness edges:** start equals end; no path exists; start or end blocked; one row or one column; grids that aren't rectangular; repeated or unreachable keys; ties in the ordering.
+- **Keep rules out of the search.** Movement, cell types and win conditions go behind small methods or a `Rule`/`Cell` strategy, so the next round adds a cell type without rewriting the search (open/closed).
+- **State the cost.** Give the time and space complexity in Big-O for the final code, and what dominates it.
 
 ## Spring Boot practices
 
@@ -96,6 +113,8 @@ Keep a blank line between fields. At most about 20 lines.
 **Loopholes checked:** <the ones that applied, and how each is handled>
 
 **Design notes:** <SOLID/pattern choice, or "kept to existing design">
+
+**Complexity:** <time and space in Big-O, for algorithmic code; otherwise leave this line out>
 
 **Failed commands:** <none, or command → error → what you did>
 
