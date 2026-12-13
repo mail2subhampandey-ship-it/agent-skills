@@ -63,6 +63,7 @@ Run only what reproduces the ticket (the failing test, the whole suite, or one r
 - Reproduce **through the path the user takes**: the UI's own client call (read the frontend API function for its method, URL and body), not a hand-built request that may already be correct.
 - If it doesn't fail, try the ticket's other inputs before saying "no": a missing or deleted item, another environment, more than one item, a wrong role. Report each attempt in one line.
 - Never call a bug intermittent or unreproducible until the UI path and these inputs have been tried.
+- When you state an expected value, work it out from the written rule and check the arithmetic before writing it. If you find a mistake, fix that line; never append a correction at the end.
 
 ```
 **Ran:** `<command>` / ticket step → what was sent (method, URL)
